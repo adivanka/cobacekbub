@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Selamat Ulang Tahun, Ning!</title>
+<meta name="description" content="Ucapan ulang tahun untuk Ning — tema hitam, love putih" />
+<style>
+  :root{--bg:#000;--ink:#fff;--muted:#bbb;--card:#0b0b0c}
+  *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+  .container{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px}
+  header{text-align:center;margin-top:6vh}
+  h1{font-size:clamp(22px,6.5vw,36px);margin:6px 0}
+  .card{width:100%;max-width:720px;background:linear-gradient(180deg,#0b0b0c 0,#0f0f11 100%);border-radius:16px;padding:14px;border:1px solid #222;box-shadow:0 10px 30px #000}
+  .photo{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;display:block;background:#111;object-fit:cover;}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#111;border:1px solid #222;padding:8px 10px;border-radius:999px;font-weight:600;color:var(--muted);font-size:13px}
+  .message{margin-top:12px;background:transparent;padding:10px;border-radius:10px;color:#eee;border:1px solid #161616;line-height:1.5;font-size:15px}
+  .controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{background:#fff;color:#000;padding:10px 14px;border-radius:999px;border:none;font-weight:700;cursor:pointer}
+  .btn.secondary{background:transparent;border:1px solid #2a2a2a;color:#fff}
+  footer{margin:14px 0;color:var(--muted);font-size:13px;text-align:center}
+  /* hearts */
+  .hearts{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .heart{position:absolute;width:16px;height:16px;transform:rotate(45deg);background:#fff;border-radius:2px;opacity:.95}
+  .heart::before,.heart::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%}
+  .heart::before{left:-8px}.heart::after{top:-8px}
+  @keyframes up{to{transform:translateY(-120vh) rotate(45deg);opacity:0}}
+
+  /* responsive tweaks */
+  @media (max-width:480px){.card{padding:12px;border-radius:12px}.message{font-size:16px}.btn{padding:12px 16px;font-size:15px}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="tag" style="color:var(--muted)">💫 Tema: hitam & love putih</div>
+      <h1>Selamat Ulang Tahun, <strong>Ning</strong> 🤍</h1>
+    </header>
+
+    <main class="card" role="main">
+      <!-- photo -->
+      <img src="ning_photo.jpg" alt="Foto Ning" class="photo" id="photoEl" />
+
+      <div class="meta">
+        <div class="chips">
+          <div class="chip" id="ageChip">🎈 Ulang tahun ke-19</div>
+          <div class="chip">🤍 Love you</div>
+        </div>
+        <div style="color:var(--muted);font-size:13px" id="dateText">15 Agustus 2008</div>
+      </div>
+
+      <!-- message -->
+      <div class="message" id="msg">
+        Selamat ulang tahun bubub — semoga di umur yang ke 19 ini kamu semakin dewasa. Semoga kamu sehat selalu, rezekinya selancar Timothy, semoga kamu dikelilingi oleh orang yang baik dan sayang kamu. Pokoknya WISH YOU ALL THE BEST BUBUB.
+      </div>
+
+      <!-- controls (music & surat) -->
+      <div class="controls">
+        <button class="btn" id="playBtn">▶️ Putar Musik</button>
+        <button class="btn secondary" id="pauseBtn">⏸️ Jeda</button>
+        <button class="btn secondary" id="openLetter">💌 Buka Surat</button>
+        <a class="btn secondary" id="downloadBtn" href="ning_ulang_tahun_ning.html" download>⬇ Simpan Halaman</a>
+      </div>
+
+      <details style="margin-top:12px;color:var(--muted)">
+        <summary>🗓️ Countdown ke ulang tahun</summary>
+        <div id="countdown" style="margin-top:8px;font-weight:700;color:#fff"></div>
+      </details>
+    </main>
+
+    <footer>Tekan H untuk hujan love putih. Dibuat khusus untuk Ning — buka di HP untuk hasil terbaik.</footer>
+  </div>
+
+  <div class="hearts" id="hearts"></div>
+
+  <!-- background audio -->
+  <audio id="bgAudio" src="ning_song.mp3" loop playsinline></audio>
+
+  <!-- modal surat -->
+  <div id="modal" style="display:none;position:fixed;inset:0;place-items:center;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);padding:20px;z-index:60">
+    <div style="background:#0b0b0c;color:#fff;padding:16px;border-radius:12px;max-width:720px;width:100%;border:1px solid #222">
+      <h3 style="margin:0 0 8px">Untuk Ning 🤍</h3>
+      <div style="white-space:pre-line;line-height:1.6">
+Selamat ulang tahun bubub semoga di umur yang ke 19 ini kamu semakin dewasa semoga kamu sehat selalu rezekinya selancar timothy semoga kamu dikelilingi oleh orang yang baik dan sayang kamu pokoknya WISH YOU ALL THE BEST BUBUB.
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button id="closeModalBtn" class="btn">Tutup</button></div>
+    </div>
+  </div>
+
+<script>
+// Small helpers
+const $ = (s) => document.querySelector(s);
+
+// Set age properly based on birthdate
+function getAge(birth) {
+  const b = new Date(birth);
+  const t = new Date();
+  let age = t.getFullYear() - b.getFullYear();
+  const m = t.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+  return age;
+}
+const birth = '2008-08-15';
+const age = getAge(birth);
+document.getElementById('ageChip').textContent = `🎈 Ulang tahun ke-${age+1}`;
+
+// Countdown
+function nextBirthday(birth) {
+  const b = new Date(birth);
+  const t = new Date();
+  let next = new Date(t.getFullYear(), b.getMonth(), b.getDate());
+  if (next < t) next = new Date(t.getFullYear() + 1, b.getMonth(), b.getDate());
+  return next;
+}
+function updateCountdown() {
+  const target = nextBirthday(birth);
+  const now = new Date();
+  const diff = target - now;
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor((diff%86400000)/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  document.getElementById('countdown').textContent = `${d} hari, ${h} jam, ${m} menit, ${s} detik menuju ${target.toLocaleDateString('id-ID',{day:'2-digit',month:'long'})}`;
+}
+updateCountdown(); setInterval(updateCountdown,1000);
+
+// Audio play controls (mobile-friendly: user must interact before play)
+const bg = document.getElementById('bgAudio');
+document.getElementById('playBtn').addEventListener('click', async ()=>{
+  try{
+    await bg.play();
+    document.getElementById('playBtn').textContent = '🔊 Sedang Diputar';
+  }catch(e){
+    alert('Browser membatasi autoplay. Silakan tekan tombol Putar atau izinkan suara pada browser.');
+  }
+  document.getElementById('pauseBtn').style.display = 'inline-block';
+});
+document.getElementById('pauseBtn').addEventListener('click', ()=>{ bg.pause(); document.getElementById('playBtn').textContent = '▶️ Putar Musik'; });
+
+// Modal surat
+document.getElementById('openLetter').addEventListener('click', ()=>{ document.getElementById('modal').style.display='grid'; });
+document.getElementById('closeModalBtn').addEventListener('click', ()=>{ document.getElementById('modal').style.display='none'; });
+
+// Hearts generator
+const heartsEl = document.getElementById('hearts');
+function spawnHeart(){
+  const el = document.createElement('div');
+  el.className = 'heart';
+  const size = 8 + Math.random()*20;
+  el.style.width = el.style.height = size + 'px';
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.bottom = '-30px';
+  const dur = 6 + Math.random()*6;
+  el.style.animation = `up ${dur}s linear forwards`;
+  heartsEl.appendChild(el);
+  setTimeout(()=>el.remove(), dur*1000);
+}
+const HEARTS_INTERVAL = setInterval(spawnHeart, 350);
+document.addEventListener('keydown',(e)=>{ if(e.key && e.key.toLowerCase()==='h'){ for(let i=0;i<30;i++) setTimeout(spawnHeart, i*30); } });
+
+</script>
+</body>
+</html>
